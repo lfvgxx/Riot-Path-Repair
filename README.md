@@ -8,15 +8,17 @@ En lugar de reinstalar los juegos o modificar manualmente los archivos de config
 
 ## Características
 
-- **Selección manual de carpetas:** Permite seleccionar las carpetas de instalación de ambos juegos.
+- **Selección de carpetas:** Con el botón Examinar, arrastrando y soltando la carpeta, o pegando la ruta con Ctrl+V.
 - **Validación de instalaciones:** Comprueba que los directorios seleccionados existan y tengan la estructura esperada.
 - **Detección de carpeta raíz:** Identifica automáticamente el directorio común de instalación de Riot Games.
 - **Análisis de rutas:** Compara las rutas seleccionadas con las almacenadas en los archivos de configuración.
 - **Vista previa de cambios:** Permite revisar las modificaciones antes de aplicarlas.
-- **Copias de seguridad automáticas:** Crea respaldos antes de modificar los archivos de configuración.
-- **Edición segura de YAML:** Actualiza únicamente las propiedades de las rutas necesarias.
+- **Copias de seguridad automáticas:** Crea respaldos antes de modificar los archivos de configuración y conserva las últimas 10.
+- **Restaurar copia:** Desde Ajustes puedes restaurar la última copia, abrir la carpeta de copias o abrir el registro de errores.
+- **Edición segura de YAML:** Actualiza únicamente las propiedades de las rutas necesarias, solo en los archivos que lo necesitan, y los escribe de forma atómica (archivo temporal + reemplazo).
 - **Verificación posterior:** Comprueba que las nuevas rutas se hayan escrito correctamente.
 - **Restauración automática:** Intenta recuperar los archivos originales si ocurre un error durante la reparación.
+- **Protección:** Avisa si hay un juego en marcha, cierra el Riot Client en segundo plano sin congelar la ventana y permite reiniciar como administrador si faltan permisos.
 - **Interfaz oscura:** Diseño minimalista desarrollado con Windows Forms.
 
 ## Juegos compatibles
@@ -24,7 +26,7 @@ En lugar de reinstalar los juegos o modificar manualmente los archivos de config
 - League of Legends
 - Teamfight Tactics
 
-Ambos juegos deben encontrarse dentro de una misma carpeta principal.
+Solo se admite la línea de parches `live` (PBE y otras no están soportadas). Ambos juegos deben encontrarse dentro de una misma carpeta principal y en la misma unidad.
 
 ### Estructura esperada
 
@@ -71,11 +73,11 @@ El resto de las propiedades de configuración se conserva.
 
 1. Selecciona la carpeta de League of Legends (la que contiene `LeagueClient.exe`).
 2. Selecciona la carpeta `Live` de Teamfight Tactics.
-3. Pulsa **Analyze Paths**.
+3. El análisis empieza solo al elegir las dos carpetas.
 4. Revisa las rutas detectadas y el directorio raíz.
-5. Examina los cambios propuestos.
-6. Confirma la reparación.
-7. La aplicación crea una copia de seguridad y actualiza los archivos.
+5. Pulsa **Vista previa** para examinar los cambios propuestos.
+6. Pulsa **Reparar instalación** y confirma.
+7. La aplicación cierra el Riot Client, crea una copia de seguridad y actualiza los archivos.
 8. Finalmente, verifica las rutas modificadas.
 
 Si ocurre algún error durante el proceso, la aplicación intenta restaurar los archivos originales.
@@ -85,16 +87,16 @@ Si ocurre algún error durante el proceso, la aplicación intenta restaurar los 
 Los respaldos se almacenan en:
 
 ```text
-C:\ProgramData\Riot Games\Metadata\RiotPathRepair_Backups\
+%LocalAppData%\RiotPathRepair\Backups\
 ```
 
 Cada reparación genera una carpeta independiente con fecha y hora, que contiene los archivos originales.
 
-Las copias de seguridad existentes no se sobrescriben.
+Las copias existentes no se sobrescriben y se guardan fuera de las carpetas de Riot, así que una reparación o desinstalación de Riot no las borra. Se conservan las últimas 10. Los errores se registran en `%LocalAppData%\RiotPathRepair\RiotPathRepair.log`.
 
 ## Requisitos
 
-- Windows 10 o Windows 11.
+- Windows 10 (1903 o posterior) o Windows 11.
 - .NET Framework 4.8.
 - Archivos de League of Legends y Teamfight Tactics.
 
@@ -105,7 +107,7 @@ No requiere paquetes NuGet ni bibliotecas de terceros.
 Clona el repositorio:
 
 ```bash
-git clone https://github.com/lfvgxx/RiotPathRepair.git
+git clone https://github.com/lfvgxx/Riot-Path-Repair.git
 ```
 
 Abre `RiotPathRepair.sln` con Visual Studio y compila el proyecto utilizando la configuración Release.
@@ -141,7 +143,15 @@ Riot Path Repair está diseñado para minimizar las modificaciones sobre los arc
 - Crea copias de seguridad antes de realizar modificaciones.
 - Verifica los cambios después de aplicarlos.
 
-**Importante:** Se recomienda cerrar Riot Client y los juegos antes de realizar una reparación.
+**Importante:** Cierra los juegos antes de reparar. La aplicación cierra el Riot Client por ti y te avisa si detecta un juego en marcha.
+
+## Verificar la descarga
+
+El ejecutable no está firmado digitalmente, por lo que SmartScreen o algunos antivirus pueden mostrar un aviso. El código fuente es público. Puedes comprobar la integridad con:
+
+```text
+certutil -hashfile RiotPathRepair.exe SHA256
+```
 
 ## Aviso legal
 
@@ -150,6 +160,8 @@ Riot Path Repair es un proyecto independiente de la comunidad y no está afiliad
 League of Legends, Teamfight Tactics y Riot Games son marcas registradas de Riot Games, Inc.
 
 El uso de esta herramienta es responsabilidad del usuario.
+
+Desarrollado por **lfvgxx**.
 
 ## Licencia
 
