@@ -165,4 +165,4 @@ Desarrollado por **lfvgxx**.
 
 ## Licencia
 
-Este proyecto todavía no tiene una licencia definida.
+Distribuido bajo la licencia [MIT](LICENSE). © 2026 lfvgxx.
